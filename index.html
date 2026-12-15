@@ -524,13 +524,14 @@
 
       document.getElementById("dernek-list").innerHTML = list.map(r => {
         const pct = r.hedef > 0 ? (r.kayit / r.hedef) * 100 : 0;
+        const badgeColor = pct >= 12 ? "bg-lime text-navy" : "bg-ice text-vivid";
         const hedefW = (r.hedef / maxVal) * 100;
         const kayitW = (r.kayit / maxVal) * 100;
         return `
           <div class="p-1.5 rounded-xl bg-offwhite/70 border border-ice/70">
             <div class="flex items-center justify-between text-[11px] mb-1">
               <span class="font-bold text-navy truncate pr-1">${r.name}</span>
-              <span class="tabular-nums shrink-0 font-bold text-navy">${fmt(r.kayit)} <span class="text-navy/50 font-medium">/ ${fmt(r.hedef)}</span> <span class="ml-1 px-1 py-0.5 rounded bg-ice text-vivid font-bold">%${pct.toFixed(1).replace(".", ",")}</span></span>
+              <span class="tabular-nums shrink-0 font-bold text-navy">${fmt(r.kayit)} <span class="text-navy/50 font-medium">/ ${fmt(r.hedef)}</span> <span class="ml-1 px-1 py-0.5 rounded ${badgeColor} font-bold">%${pct.toFixed(1).replace(".", ",")}</span></span>
             </div>
             <div class="relative h-2 bg-white rounded-full overflow-hidden border border-ice">
               <div class="absolute inset-y-0 left-0 bg-ice rounded-full" style="width:${hedefW.toFixed(1)}%"></div>
