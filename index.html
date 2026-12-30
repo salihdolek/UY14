@@ -453,6 +453,25 @@
       </div>
     </section>
 
+    <!-- ROW 4: UY13'E GÖRE İLK 5 İLÇE & DERNEK (GEÇEN SENEYİ YAKALAMA) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2.5 gap-2">
+          <h2 class="text-sm font-bold text-navy">UY13'e Göre İlk 5 İlçe</h2>
+          <span class="text-[10.5px] font-semibold text-navy/60">Geçen seneyi yakalama %</span>
+        </div>
+        <div id="top5-uy13-ilce" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2.5 gap-2">
+          <h2 class="text-sm font-bold text-navy">UY13'e Göre İlk 5 Dernek</h2>
+          <span class="text-[10.5px] font-semibold text-navy/60">Geçen seneyi yakalama %</span>
+        </div>
+        <div id="top5-uy13-dernek" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -872,6 +891,63 @@
       document.getElementById("tl-share").textContent = `%${((totK / regTotal) * 100).toFixed(1).replace(".", ",")} Lider Payı`;
     }
 
+    function renderTop5UY13(rows) {
+      const renderList = (elId, items) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!items.length) {
+          el.innerHTML = `<div class="text-navy/45 text-[11px] py-2">Veri yok</div>`;
+          return;
+        }
+        const scaleMax = Math.max(100, ...items.map(x => x.pct));
+        const mark100 = (100 / scaleMax) * 100;
+        el.innerHTML = items.map((x, i) => {
+          const passed = x.pct >= 100;
+          const barW = Math.min(100, (x.pct / scaleMax) * 100);
+          const barColor = passed ? "#7ab81f" : (i === 0 ? "#1872fa" : "#011c39");
+          const badge = passed
+            ? `<span class="px-1.5 py-0.5 rounded-full bg-lime text-navy text-[9px] font-extrabold leading-none ml-1.5 shrink-0">UY13 Geçildi</span>`
+            : "";
+          return `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center min-w-0">
+                  <span class="font-bold text-navy truncate">${i + 1}. ${x.name}</span>${badge}
+                </div>
+                <span class="tabular-nums font-bold whitespace-nowrap">
+                  <span class="${passed ? 'text-[#5b8c13] font-extrabold' : 'text-vivid font-extrabold'}">%${x.pct.toFixed(1).replace(".", ",")}</span>
+                  <span class="text-navy/50 font-medium text-[10.5px] ml-1">(${fmt(x.kayit)} / ${fmt(x.uy13)})</span>
+                </span>
+              </div>
+              <div class="relative h-2 bg-ice rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${barW.toFixed(1)}%;background:${barColor};"></div>
+                <div title="UY13 %100 sınırı" class="absolute inset-y-0 border-l-2 border-dashed border-[#7ab81f]/80" style="left:${mark100.toFixed(1)}%;"></div>
+              </div>
+            </div>`;
+        }).join("");
+      };
+
+      const ilceItems = rows
+        .filter(r => (r.uy13 || 0) > 0)
+        .map(r => ({ name: r.ilce, kayit: r.kayit, uy13: r.uy13, pct: (r.kayit / r.uy13) * 100 }))
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 5);
+      renderList("top5-uy13-ilce", ilceItems);
+
+      const dMap = {};
+      rows.forEach(r => {
+        if (!dMap[r.dernek]) dMap[r.dernek] = { name: r.dernek, kayit: 0, uy13: 0 };
+        dMap[r.dernek].kayit += r.kayit;
+        dMap[r.dernek].uy13 += (r.uy13 || 0);
+      });
+      const dernekItems = Object.values(dMap)
+        .filter(d => d.uy13 > 0)
+        .map(d => ({ ...d, pct: (d.kayit / d.uy13) * 100 }))
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 5);
+      renderList("top5-uy13-dernek", dernekItems);
+    }
+
     function renderTurkiyeTop5() {
       const tr = DATA.turkiye_summary;
       const list = [...DATA.turkiye_ilk5].sort((a, b) => b.kayit - a.kayit);
@@ -1066,6 +1142,7 @@
       renderCategories(rows);
       renderDernekler(rows);
       renderIlceler(rows);
+      renderTop5UY13(rows);
       renderTeamLeaders(rows);
       renderTrendChart(rows);
       renderMap(rows);
